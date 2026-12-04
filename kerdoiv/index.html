@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ismerkedő kérdőív – Holicza Dominik</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="icon" href="/img/logo.jpg">
+<meta name="robots" content="noindex">
+<style>
+/* VOICE: nyugodt, személyes, bizalmas – mint egy első beszélgetés Dominikkal.
+   IDEA: egy coach jegyzetfüzete: lépésről lépésre, egyszerre egy témára figyelve.
+   PICTURE: maga a kérdőív, középen, a logó türkizes haladásjelzőjével.
+   COLOUR and TYPE: a márka mélykék-fekete alapja, logótürkiz kiemelés; Raleway címek, Inter szöveg.
+   LAYOUT: egy nyugodt oszlop, max 680px, lépésenként egy kártya. */
+:root{color-scheme:dark;--bg:#08121B;--card:#0E1B26;--line:#1D2E3B;--ink:#E8EEF1;--muted:#9FB0B8;--tq:#1FD8C3;--tq2:#01A396;--grad:linear-gradient(135deg,#3BF2DC 0%,#0BC8B5 50%,#01A396 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Raleway,sans-serif;font-weight:800;line-height:1.1;text-wrap:balance;margin:0;color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:680px;margin:0 auto;padding:28px 20px 8px;display:flex;align-items:center;gap:14px}
+.top img{width:54px;height:54px;border-radius:50%}
+.top b{font-family:Raleway,sans-serif;font-size:19px;color:#fff}
+.top span{display:block;font-size:14px;color:var(--muted)}
+.wrap{max-width:680px;margin:0 auto;padding:12px 20px 64px}
+.intro h1{font-size:clamp(30px,6vw,42px);margin:18px 0 12px}
+.intro p{color:var(--muted);margin:0 0 6px;font-size:17px}
+.prog{margin:26px 0 18px}
+.prog-row{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:8px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .35s ease}
+</style>
+<header class="top">
+<img src="/img/logo.jpg" alt="Tudatosság Edző logó">
+<div><b>TudatosságEdző</b><span>Holicza Dominik</span></div>
+</header>
+
+<main class="wrap">
+<section class="intro" id="intro">
+<h1>Ismerjük meg egymást!</h1>
+<p>Ez a pár perces kérdőív segít, hogy pontosan értsem, hol tartasz most, milyen elakadásokkal és kihívásokkal küzdesz, és milyen célokat szeretnél elérni. A válaszaid alapján személyesen jelentkezem.</p>
+<p>Nincs jó vagy rossz válasz – írj őszintén, a válaszaidat bizalmasan kezelem.</p>
+</section>
+
+<div class="prog" id="prog">
+<div class="prog-row"><span id="stepName">Alapadatok</span><span id="stepNum">1 / 6</span></div>
+<div class="bar"><i id="barFill"></i></div>
+</div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,34px)}
+.step{display:none}.step.on{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.step h2{font-size:clamp(24px,4.5vw,30px);margin-bottom:6px}
+.sub{color:var(--muted);margin:0 0 22px}
+.f{margin-bottom:22px}
+.f>label,.f>.lbl{display:block;font-weight:600;margin-bottom:8px;color:#fff}
+.hint{font-weight:400;color:var(--muted);font-size:14px}
+.req{color:var(--tq)}
+input[type=text],input[type=email],input[type=tel],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#091520;border:1px solid #2A3F4D;border-radius:12px;padding:13px 14px;min-height:48px}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.chip input:focus-visible+span,.opt input:focus-visible+span{outline:3px solid var(--tq);outline-offset:2px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip,.opt{position:relative;cursor:pointer}
+.chip input,.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span,.opt span{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border:1px solid #2A3F4D;border-radius:99px;color:var(--ink);background:#091520;transition:all .15s}
+.chip input:checked+span,.opt input:checked+span{background:var(--grad);color:#06141C;border-color:transparent;font-weight:600}
+.opts{display:grid;gap:10px}
+.opt span{width:100%;border-radius:14px}
+.scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.scale .opt span{justify-content:center;padding:10px 0;border-radius:10px}
+.scale-ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+.note{display:none;margin-top:14px;padding:14px 16px;border-radius:12px;background:#0B2B2E;border:1px solid #1A4A48;font-size:15px}
+.note.on{display:block}
+.err{display:none;color:#FF8A80;font-size:14px;margin-top:6px}
+.err.on{display:block}
+.check{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--tq);flex:none}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:8px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:700;font-size:16px;border:none;border-radius:99px;min-height:50px;padding:0 28px;cursor:pointer}
+.btn.go{background:var(--grad);color:#06141C;margin-left:auto}
+.btn.go:hover{filter:brightness(1.1)}
+.btn.back{background:transparent;color:var(--ink);border:1px solid #2A3F4D}
+.saved{font-size:13px;color:var(--muted);text-align:center;margin-top:16px}
+</style>
+
+<form class="card" id="form" novalidate>
+
+<div class="step on" data-name="Alapadatok">
+<h2>Pár alapadat</h2>
+<p class="sub">Hogy fel tudjam venni veled a kapcsolatot.</p>
+<div class="f" data-req><label for="fullname">Teljes neved <span class="req">*</span></label><input id="fullname" name="fullname" type="text" autocomplete="name"></div>
+<div class="row2">
+<div class="f" data-req><label for="age">Hány éves vagy? <span class="req">*</span></label><input id="age" name="age" type="text" inputmode="numeric" maxlength="3"></div>
+<div class="f" data-req><label for="phone">Telefonszámod <span class="req">*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+</div>
+<div class="f" data-req data-email><label for="email">E-mail címed <span class="req">*</span></label><input id="email" name="email" type="email" autocomplete="email"></div>
+<div class="f" data-req><label for="job">Írd le részletesen, mivel foglalkozol jelenleg <span class="req">*</span></label>
+<textarea id="job" name="job" placeholder="Pl. 8 éve dolgozom pénzügyi elemzőként egy multinál, csapatot vezetek…"></textarea></div>
+</div>
+
+<div class="step" data-name="Elakadások">
+<h2>Hol érzed most elakadva magad?</h2>
+<p class="sub">Egy őszinte pillanatkép arról, hol tartasz, és mi tart vissza.</p>
+<div class="f" data-req><span class="lbl">Az életed mely területén érzed most a legnagyobb elakadást? <span class="req">*</span> <span class="hint">(többet is jelölhetsz)</span></span>
+<div class="chips">
+<label class="chip"><input type="checkbox" name="areas" value="Munka, karrier"><span>Munka, karrier</span></label>
+<label class="chip"><input type="checkbox" name="areas" value="A saját utam, hivatásom megtalálása"><span>A saját utam, hivatásom megtalálása</span></label>
+<label class="chip"><input type="checkbox" name="areas" value="Saját vállalkozás"><span>Saját vállalkozás</span></label>
+<label class="chip"><input type="checkbox" name="areas" value="Önbizalom"><span>Önbizalom</span></label>
+<label class="chip"><input type="checkbox" name="areas" value="Anyagi biztonság"><span>Anyagi biztonság</span></label>
+<label class="chip"><input type="checkbox" name="areas" value="Munka és magánélet egyensúlya"><span>Munka és magánélet egyensúlya</span></label>
+<label class="chip"><input type="checkbox" name="areas" value="Kapcsolatok"><span>Kapcsolatok</span></label>
+<label class="chip"><input type="checkbox" name="areas" value="Egyéb"><span>Egyéb</span></label>
+</div></div>
+<div class="f" data-req><label for="struggle">Írd le, milyen elakadásokkal, kihívásokkal küzdesz most a leginkább <span class="req">*</span></label>
+<textarea id="struggle" name="struggle" placeholder="Pl. Jól keresek, de minden reggel kényszerből megyek be, és nem tudom, merre induljak…"></textarea></div>
+<div class="f" data-req><span class="lbl">Mi tart vissza leginkább attól, hogy változtass? <span class="req">*</span> <span class="hint">(többet is jelölhetsz)</span></span>
+<div class="chips">
+<label class="chip"><input type="checkbox" name="blockers" value="Nem tudom, merre induljak"><span>Nem tudom, merre induljak</span></label>
+<label class="chip"><input type="checkbox" name="blockers" value="Félek a kockázattól"><span>Félek a kockázattól</span></label>
+<label class="chip"><input type="checkbox" name="blockers" value="Nincs elég időm"><span>Nincs elég időm</span></label>
+<label class="chip"><input type="checkbox" name="blockers" value="Nincs elég önbizalmam"><span>Nincs elég önbizalmam</span></label>
+<label class="chip"><input type="checkbox" name="blockers" value="Féltem az anyagi biztonságomat"><span>Féltem az anyagi biztonságomat</span></label>
+<label class="chip"><input type="checkbox" name="blockers" value="Halogatok"><span>Halogatok</span></label>
+<label class="chip"><input type="checkbox" name="blockers" value="A környezetem nem támogat"><span>A környezetem nem támogat</span></label>
+<label class="chip"><input type="checkbox" name="blockers" value="Egyéb"><span>Egyéb</span></label>
+</div></div>
+<div class="f"><span class="lbl">Mióta érzed, hogy változtatnod kellene?</span>
+<div class="chips">
+<label class="chip"><input type="radio" name="since" value="Pár hete"><span>Pár hete</span></label>
+<label class="chip"><input type="radio" name="since" value="Pár hónapja"><span>Pár hónapja</span></label>
+<label class="chip"><input type="radio" name="since" value="Több mint egy éve"><span>Több mint egy éve</span></label>
+<label class="chip"><input type="radio" name="since" value="Évek óta"><span>Évek óta</span></label>
+</div></div>
+</div>
+
+<div class="step" data-name="Háttér">
+<h2>Honnan indulsz?</h2>
+<p class="sub">A változás könnyebb, ha tisztán látjuk a kiindulópontot.</p>
+<div class="f" data-req><span class="lbl">Ezek közül melyik igaz rád? <span class="req">*</span></span>
+<div class="opts">
+<label class="opt"><input type="radio" name="truth" value="Szeretném megtalálni a saját utamat."><span>Szeretném megtalálni a saját utamat.</span></label>
+<label class="opt"><input type="radio" name="truth" value="Inkább keresek kevesebbet azzal amit szeretek, csak ne kelljen már ezt csinálni."><span>Inkább keresek kevesebbet azzal, amit szeretek, csak ne kelljen már ezt csinálni.</span></label>
+</div></div>
+<div class="f" data-req><span class="lbl">A munkaváltás könnyebb, ha van félretett pénzed. Neked hogy áll? <span class="req">*</span></span>
+<div class="opts">
+<label class="opt"><input type="radio" name="savings" value="Jelentős vagyont sikerült építeni (megvan az anyagi biztonságom)"><span>Jelentős vagyont sikerült építeni (megvan az anyagi biztonságom)</span></label>
+<label class="opt"><input type="radio" name="savings" value="Van félretett pénzem szerencsére"><span>Van félretett pénzem szerencsére</span></label>
+<label class="opt"><input type="radio" name="savings" value="Magas a fizetésem, de csak keveset teszek félre"><span>Magas a fizetésem, de csak keveset teszek félre</span></label>
+<label class="opt"><input type="radio" name="savings" value="Nem tudok félretenni"><span>Nem tudok félretenni</span></label>
+</div></div>
+<div class="f" data-req><label for="challenges">Melyek azok a témák, területek, amelyek jelenleg a legnagyobb kihívást jelentik az életedben vagy a munkád váltásában? <span class="req">*</span></label>
+<textarea id="challenges" name="challenges"></textarea></div>
+</div>
+
+<div class="step" data-name="Céljaid">
+<h2>Hová szeretnél eljutni?</h2>
+<p class="sub">Képzeld el magad fél év múlva, amikor már túl vagy az elakadásokon.</p>
+<div class="f" data-req><label for="goal">Milyen célokat szeretnél elérni a következő 6 hónapban? <span class="req">*</span></label>
+<textarea id="goal" name="goal" placeholder="Pl. Elindítom a saját vállalkozásomat, és az első ügyfeleim már fizetnek…"></textarea></div>
+<div class="f" data-req><span class="lbl">Mi a legfontosabb célod? <span class="req">*</span></span>
+<div class="chips">
+<label class="chip"><input type="radio" name="mainGoal" value="Olyan munka, amit szeretek"><span>Olyan munka, amit szeretek</span></label>
+<label class="chip"><input type="radio" name="mainGoal" value="Új munka, hivatás"><span>Új munka, hivatás</span></label>
+<label class="chip"><input type="radio" name="mainGoal" value="Saját vállalkozás indítása"><span>Saját vállalkozás indítása</span></label>
+<label class="chip"><input type="radio" name="mainGoal" value="Több önbizalom"><span>Több önbizalom</span></label>
+<label class="chip"><input type="radio" name="mainGoal" value="Több szabadság és idő"><span>Több szabadság és idő</span></label>
+<label class="chip"><input type="radio" name="mainGoal" value="Egyéb"><span>Egyéb</span></label>
+</div></div>
+<div class="f" data-req><span class="lbl">Mennyire sürgős számodra a változás? <span class="req">*</span></span>
+<div class="opts">
+<label class="opt"><input type="radio" name="urgency" value="Nagyon – minél előbb változtatni akarok"><span>Nagyon – minél előbb változtatni akarok</span></label>
+<label class="opt"><input type="radio" name="urgency" value="Fontos, a következő 1–3 hónapban szeretnék lépni"><span>Fontos, a következő 1–3 hónapban szeretnék lépni</span></label>
+<label class="opt"><input type="radio" name="urgency" value="Ráér, egyelőre tájékozódom"><span>Ráér, egyelőre tájékozódom</span></label>
+</div></div>
+</div>
+
+<div class="step" data-name="Típusteszt">
+<h2>Milyen változtató típus vagy?</h2>
+<p class="sub">6 gyors kérdés, nincs jó vagy rossz válasz. A végén megtudod, melyik típus vagy, és milyen út működik neked a legjobban.</p>
+<div class="f" data-req><span class="lbl">1. Ha váratlanul kapnál 500 000 forintot, mit kezdenél vele? <span class="req">*</span></span>
+<div class="opts">
+<label class="opt"><input type="radio" name="t_windfall" value="Félreteszem tartaléknak" data-t="B" data-m="2"><span>Félreteszem tartaléknak</span></label>
+<label class="opt"><input type="radio" name="t_windfall" value="Befektetem magamba: tanulásba, fejlődésbe" data-t="L" data-m="3"><span>Befektetem magamba: tanulásba, fejlődésbe</span></label>
+<label class="opt"><input type="radio" name="t_windfall" value="Elutazom, élményekre költöm" data-t="F" data-m="2"><span>Elutazom, élményekre költöm</span></label>
+<label class="opt"><input type="radio" name="t_windfall" value="Rendezem belőle a tartozásaimat" data-t="T" data-m="0"><span>Rendezem belőle a tartozásaimat</span></label>
+</div></div>
+<div class="f" data-req><span class="lbl">2. Ha megtetszik valami, ami sokat adhat neked (pl. egy jó tanfolyam), mit teszel? <span class="req">*</span></span>
+<div class="opts">
+<label class="opt"><input type="radio" name="t_buy" value="Szinte azonnal belevágok" data-t="L" data-m="3"><span>Szinte azonnal belevágok</span></label>
+<label class="opt"><input type="radio" name="t_buy" value="Utánajárok, és ha jónak tűnik, belevágok" data-t="T" data-m="2"><span>Utánajárok, és ha jónak tűnik, belevágok</span></label>
+<label class="opt"><input type="radio" name="t_buy" value="Megvárom, amíg kedvezményesen elérhető" data-t="B" data-m="1"><span>Megvárom, amíg kedvezményesen elérhető</span></label>
+<label class="opt"><input type="radio" name="t_buy" value="Keresek helyette ingyenes megoldást" data-t="F" data-m="0"><span>Keresek helyette ingyenes megoldást</span></label>
+</div></div>
+<div class="f" data-req><span class="lbl">3. Mit gondolsz arról, ha valaki a saját fejlődésére költ? <span class="req">*</span></span>
+<div class="opts">
+<label class="opt"><input type="radio" name="t_invest" value="Szerintem ez a legjobb befektetés" data-t="L" data-m="3"><span>Szerintem ez a legjobb befektetés</span></label>
+<label class="opt"><input type="radio" name="t_invest" value="Megéri, ha látszik az eredménye" data-t="T" data-m="2"><span>Megéri, ha látszik az eredménye</span></label>
+<label class="opt"><input type="radio" name="t_invest" value="Csak akkor, ha egészen biztos benne" data-t="B" data-m="1"><span>Csak akkor, ha egészen biztos benne</span></label>
+<label class="opt"><input type="radio" name="t_invest" value="Inkább ingyenes forrásokból tanulnék" data-t="F" data-m="0"><span>Inkább ingyenes forrásokból tanulnék</span></label>
+</div></div>
+<div class="f" data-req><span class="lbl">4. Hogyan érzed magad általában a hónap végén? <span class="req">*</span></span>
+<div class="opts">
+<label class="opt"><input type="radio" name="t_month" value="Nyugodtan, és még félre is tudok tenni" data-t="" data-m="3"><span>Nyugodtan, és még félre is tudok tenni</span></label>
+<label class="opt"><input type="radio" name="t_month" value="Kijövök belőle, de nem sok marad" data-t="" data-m="2"><span>Kijövök belőle, de nem sok marad</span></label>
+<label class="opt"><input type="radio" name="t_month" value="Néha szűkösen vagyok" data-t="" data-m="1"><span>Néha szűkösen vagyok</span></label>
+<label class="opt"><input type="radio" name="t_month" value="Gyakran aggódom a pénz miatt" data-t="" data-m="0"><span>Gyakran aggódom a pénz miatt</span></label>
+</div></div>
+<div class="f" data-req><span class="lbl">5. Mi hajt leginkább az életben? <span class="req">*</span></span>
+<div class="opts">
+<label class="opt"><input type="radio" name="t_motive" value="A szabadság" data-t="F" data-m=""><span>A szabadság</span></label>
+<label class="opt"><input type="radio" name="t_motive" value="A biztonság" data-t="B" data-m=""><span>A biztonság</span></label>
+<label class="opt"><input type="radio" name="t_motive" value="Az elismerés, a siker" data-t="L" data-m=""><span>Az elismerés, a siker</span></label>
+<label class="opt"><input type="radio" name="t_motive" value="A fejlődés, a tudás" data-t="T" data-m=""><span>A fejlődés, a tudás</span></label>
+</div></div>
+<div class="f" data-req><span class="lbl">6. Ha valami nem sikerül elsőre, mit csinálsz? <span class="req">*</span></span>
+<div class="opts">
+<label class="opt"><input type="radio" name="t_fail" value="Azonnal újra próbálom" data-t="L" data-m=""><span>Azonnal újra próbálom</span></label>
+<label class="opt"><input type="radio" name="t_fail" value="Elemzem, mi ment félre, és módosítok a terven" data-t="T" data-m=""><span>Elemzem, mi ment félre, és módosítok a terven</span></label>
+<label class="opt"><input type="radio" name="t_fail" value="Kipróbálok valami egészen mást" data-t="F" data-m=""><span>Kipróbálok valami egészen mást</span></label>
+<label class="opt"><input type="radio" name="t_fail" value="Legközelebb óvatosabb leszek" data-t="B" data-m=""><span>Legközelebb óvatosabb leszek</span></label>
+</div></div>
+</div>
+
+<div class="step" data-name="Változás">
+<h2>Készen állsz a változásra?</h2>
+<p class="sub">Így olyan utat tudok javasolni, ami tényleg belefér az életedbe.</p>
+<div class="f" data-req><span class="lbl">Hetente mennyi időt tudnál a változásra fordítani? <span class="req">*</span></span>
+<div class="chips">
+<label class="chip"><input type="radio" name="weeklyTime" value="Kevesebb mint 1 óra"><span>Kevesebb mint 1 óra</span></label>
+<label class="chip"><input type="radio" name="weeklyTime" value="1–3 óra"><span>1–3 óra</span></label>
+<label class="chip"><input type="radio" name="weeklyTime" value="3–5 óra"><span>3–5 óra</span></label>
+<label class="chip"><input type="radio" name="weeklyTime" value="Több mint 5 óra"><span>Több mint 5 óra</span></label>
+</div></div>
+<div class="f" data-req><span class="lbl">Mit tettél eddig azért, hogy továbblépj? <span class="req">*</span> <span class="hint">(többet is jelölhetsz)</span></span>
+<div class="chips">
+<label class="chip"><input type="checkbox" name="tried" value="Könyveket olvastam"><span>Könyveket olvastam</span></label>
+<label class="chip"><input type="checkbox" name="tried" value="Ingyenes videókat, podcastokat hallgattam"><span>Ingyenes videókat, podcastokat hallgattam</span></label>
+<label class="chip"><input type="checkbox" name="tried" value="Online tanfolyamot végeztem el"><span>Online tanfolyamot végeztem el</span></label>
+<label class="chip"><input type="checkbox" name="tried" value="Fizetős programban, mentorálásban vettem részt"><span>Fizetős programban, mentorálásban vettem részt</span></label>
+<label class="chip"><input type="checkbox" name="tried" value="Még semmit"><span>Még semmit</span></label>
+</div></div>
+<div class="f" data-req><span class="lbl">Mennyire vagy kész befektetni magadba – időt, energiát és anyagiakat –, hogy ez végre megváltozzon? <span class="req">*</span></span>
+<div class="scale" id="scale"></div>
+<div class="scale-ends"><span>1 – még csak gondolkodom</span><span>10 – bármit megteszek érte</span></div>
+</div>
+<div class="f" data-req><span class="lbl">Ha megtalálod a neked való utat, mikor kezdenél bele? <span class="req">*</span></span>
+<div class="chips">
+<label class="chip"><input type="radio" name="start" value="Azonnal"><span>Azonnal</span></label>
+<label class="chip"><input type="radio" name="start" value="1 hónapon belül"><span>1 hónapon belül</span></label>
+<label class="chip"><input type="radio" name="start" value="Később"><span>Később</span></label>
+</div></div>
+<div class="f" data-req><span class="lbl">Az ilyen fontos döntéseket hogyan hozod meg? <span class="req">*</span></span>
+<div class="chips">
+<label class="chip"><input type="radio" name="decision" value="Egyedül döntök"><span>Egyedül döntök</span></label>
+<label class="chip"><input type="radio" name="decision" value="A párommal közösen"><span>A párommal közösen</span></label>
+<label class="chip"><input type="radio" name="decision" value="Szeretem előbb megbeszélni valakivel"><span>Szeretem előbb megbeszélni valakivel</span></label>
+</div></div>
+<div class="f"><span class="lbl">Milyen forma állna hozzád közelebb?</span>
+<div class="opts">
+<label class="opt"><input type="radio" name="format" value="Online tanfolyam, a saját tempómban"><span>Online tanfolyam, a saját tempómban</span></label>
+<label class="opt"><input type="radio" name="format" value="Személyes, egyéni foglalkozások Dominikkal"><span>Személyes, egyéni foglalkozások Dominikkal</span></label>
+<label class="opt"><input type="radio" name="format" value="Még nem tudom, segíts választani"><span>Még nem tudom, segíts választani</span></label>
+</div></div>
+</div>
+
+<div class="step" data-name="Beküldés">
+<h2>Már csak egy lépés</h2>
+<p class="sub">Ha még szeretnél valamit megosztani, itt megteheted.</p>
+<div class="f"><label for="intro">Rövid bemutatkozás, ha valamit még fontosnak tartasz leírni <span class="hint">(nem kötelező)</span></label>
+<textarea id="intro" name="intro"></textarea></div>
+<div class="f"><span class="lbl">Honnan hallottál rólam?</span>
+<div class="chips">
+<label class="chip"><input type="radio" name="heard" value="Instagram"><span>Instagram</span></label>
+<label class="chip"><input type="radio" name="heard" value="TikTok"><span>TikTok</span></label>
+<label class="chip"><input type="radio" name="heard" value="Facebook"><span>Facebook</span></label>
+<label class="chip"><input type="radio" name="heard" value="YouTube"><span>YouTube</span></label>
+<label class="chip"><input type="radio" name="heard" value="Ismerős ajánlotta"><span>Ismerős ajánlotta</span></label>
+<label class="chip"><input type="radio" name="heard" value="Egyéb"><span>Egyéb</span></label>
+</div></div>
+<div class="f" data-req data-check>
+<label class="check"><input type="checkbox" id="consent" name="consent" value="Igen"><span>Elolvastam az <a href="https://tudatossagedzo.hu/adatvedelmi-tajekoztato/">Adatvédelmi tájékoztatót</a>, és hozzájárulok, hogy a válaszaimat Holicza Dominik a kapcsolatfelvétel és a számomra megfelelő program ajánlása céljából kezelje. <span class="req">*</span></span></label>
+</div>
+<label class="check"><input type="checkbox" id="news" name="news" value="Igen"><span>Kérek hasznos tippeket és értesítést az új tartalmakról e-mailben. <span class="hint">(bármikor leiratkozhatsz)</span></span></label>
+</div>
+
+<div class="nav">
+<button type="button" class="btn back" id="back" hidden>Vissza</button>
+<button type="submit" class="btn go" id="next">Tovább</button>
+</div>
+</form>
+
+
+<p class="saved" id="saved">A válaszaid ezen az eszközön elmentődnek, így később is folytathatod.</p>
+
+<style>
+.done{display:none;text-align:center}
+.done.on{display:block;animation:in .4s ease}
+.done .ring{width:88px;height:88px;margin:4px auto 18px;border-radius:50%;background:var(--grad);display:grid;place-items:center}
+.done h2{font-size:clamp(28px,5vw,36px);margin-bottom:12px}
+.done p{color:var(--muted);max-width:480px;margin:0 auto 10px}
+.done .next{margin-top:22px;text-align:left;background:#091520;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.done .next b{color:#fff}
+.type{margin:22px 0 0;padding:22px;border-radius:18px;background:linear-gradient(160deg,#0B2B2E,#0E1B26);border:1px solid #1A4A48;text-align:left}
+.type span{font-size:13px;color:var(--tq);font-weight:600}
+.type h3{font-family:Raleway,sans-serif;font-size:26px;margin:4px 0 8px;color:#fff}
+.type p{margin:0;color:var(--ink)}
+</style>
+<section class="card done" id="done" aria-live="polite">
+<div class="ring"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#06141C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
+<h2>Köszönöm, <span id="doneName"></span>!</h2>
+<p>Megkaptam a válaszaidat. Átnézem őket, és hamarosan személyesen jelentkezem a megadott e-mail címen.</p>
+<div class="type" id="typeCard"><span>A típusod</span><h3 id="typeName"></h3><p id="typeText"></p></div>
+<div class="next"><b>Addig is egy kérdés, amin érdemes elgondolkodnod:</b> ha a pénz nem számítana, mivel töltenéd a napjaidat? Írd le az első három dolgot, ami eszedbe jut – a beszélgetésünkön jó kiindulópont lesz.</div>
+</section>
+</main>
+
+<script>
+{
+/* GOOGLE ŰRLAP BEKÖTÉS
+   Az urlap-letrehozo.gs által kiírt "const GF=..." sor kerül ide, ezt a blokkot cseréld le rá.
+   Amíg az action üres, a válaszok nem mennek sehova. */
+const GF={action:'',entries:{
+  fullname:'',age:'',phone:'',email:'',job:'',
+  areas:'',struggle:'',blockers:'',since:'',
+  truth:'',savings:'',challenges:'',
+  goal:'',mainGoal:'',urgency:'',
+  t_windfall:'',t_buy:'',t_invest:'',t_month:'',t_motive:'',t_fail:'',type:'',moneySignal:'',
+  weeklyTime:'',tried:'',readiness:'',start:'',decision:'',format:'',
+  intro:'',heard:'',news:''
+}};
+const MULTI=['areas','blockers','tried'];
+document.getElementById('scale').innerHTML=Array.from({length:10},(_,i)=>`<label class="opt"><input type="radio" name="readiness" value="${i+1}"><span>${i+1}</span></label>`).join('');
+const steps=[...document.querySelectorAll('.step')];
+const form=document.getElementById('form'),back=document.getElementById('back'),next=document.getElementById('next');
+const KEY='te-kerdoiv-utkereso-v3';let cur=0;
+for(const f of document.querySelectorAll('.f[data-req]')){const e=document.createElement('div');e.className='err';e.textContent=f.hasAttribute('data-email')?'Kérlek, adj meg egy érvényes e-mail címet.':f.hasAttribute('data-check')?'A beküldéshez szükség van a hozzájárulásodra.':'Ez a kérdés kötelező.';f.appendChild(e)}
+function filled(f){
+  const box=f.querySelectorAll('input[type=radio],input[type=checkbox]');
+  if(box.length)return [...box].some(x=>x.checked);
+  const el=f.querySelector('input,textarea,select');const v=(el.value||'').trim();
+  if(f.hasAttribute('data-email'))return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  return v.length>0;
+}
+function validate(i){
+  let first=null;
+  for(const f of steps[i].querySelectorAll('.f[data-req]')){const ok=filled(f);f.querySelector('.err').classList.toggle('on',!ok);if(!ok&&!first)first=f}
+  if(first)first.scrollIntoView({block:'center',behavior:'smooth'});
+  return !first;
+}
+const TYPES={
+  T:['A Tervező','Átgondoltan, lépésről lépésre haladsz, és szereted látni az utat, mielőtt elindulsz. Neked egy jól felépített, egymásra épülő program hozza a legnagyobb áttörést.'],
+  F:['A Felfedező','Kíváncsi vagy, és akkor vagy elemedben, amikor valami újat próbálhatsz ki. Neked a gyakorlati kihívások és a gyors, kézzelfogható sikerélmények működnek.'],
+  B:['A Biztonságkereső','Számodra fontos a stabilitás, ezért megfontoltan lépsz. Neked a kis, biztonságos lépések és egy támogató közösség adja meg a lendületet.'],
+  L:['A Lendületes','Gyorsan döntesz, és ha valamit akarsz, érte is mész. Neked a személyes, intenzív közös munka hozza a leggyorsabb eredményt.']};
+function evaluate(){
+  const cnt={T:0,F:0,B:0,L:0};let m=0;
+  for(const el of form.querySelectorAll('input[name^="t_"]:checked')){if(el.dataset.t)cnt[el.dataset.t]++;if(el.dataset.m!=='')m+=+el.dataset.m}
+  const sv=form.querySelector('input[name=savings]:checked');if(sv){const i=[...form.querySelectorAll('input[name=savings]')].indexOf(sv);m+=[3,2,1,0][i]}
+  if([...form.querySelectorAll('input[name=tried]:checked')].some(x=>x.value.startsWith('Fizetős')))m+=2;
+  const r=form.querySelector('input[name=readiness]:checked');if(r)m+=+r.value>=8?2:+r.value>=5?1:0;
+  const type=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  return {type,moneySignal:(m>=13?'Erős':m>=8?'Közepes':'Gyenge')+' ('+m+'/19)'};
+}
+function render(){
+  steps.forEach((s,i)=>s.classList.toggle('on',i===cur));
+  back.hidden=cur===0;next.textContent=cur===steps.length-1?'Beküldöm':'Tovább';
+  document.getElementById('stepName').textContent=steps[cur].dataset.name;
+  document.getElementById('stepNum').textContent=`${cur+1} / ${steps.length}`;
+  document.getElementById('barFill').style.width=((cur+1)/steps.length*100)+'%';
+}
+function collect(){
+  const d={};
+  for(const el of form.elements){if(!el.name)continue;
+    if(MULTI.includes(el.name)){(d[el.name]=d[el.name]||[]);if(el.checked)d[el.name].push(el.value);continue}
+    if(el.type==='radio'){if(el.checked)d[el.name]=el.value}else if(el.type==='checkbox'){d[el.name]=el.checked?'Igen':'Nem'}else d[el.name]=el.value.trim()}
+  return d;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.assign(collect(),{_step:cur})))}catch(e){}}
+function restore(){
+  let d;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!d)return;
+  for(const el of form.elements){if(!el.name||d[el.name]===undefined)continue;const v=d[el.name];
+    if(el.type==='radio')el.checked=el.value===v;else if(el.type==='checkbox')el.checked=Array.isArray(v)?v.includes(el.value):v==='Igen';else el.value=v}
+  cur=Math.min(d._step||0,steps.length-1);
+}
+async function send(d){
+  if(!GF.action)return;
+  const body=new URLSearchParams();
+  for(const [k,id] of Object.entries(GF.entries)){if(!id||d[k]===undefined)continue;
+    body.append(id,Array.isArray(d[k])?d[k].join(', '):d[k])}
+  try{await fetch(GF.action,{method:'POST',mode:'no-cors',body})}catch(e){console.warn('Beküldés sikertelen',e)}
+}
+form.addEventListener('input',()=>{save()});
+form.addEventListener('change',()=>{save()});
+back.addEventListener('click',()=>{cur=Math.max(0,cur-1);render();document.getElementById('prog').scrollIntoView({behavior:'smooth'})});
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!validate(cur))return;
+  if(cur<steps.length-1){cur++;render();save();document.getElementById('prog').scrollIntoView({behavior:'smooth'});return}
+  next.disabled=true;next.textContent='Küldés…';
+  const d=collect();const ev=evaluate();d.type=TYPES[ev.type][0];d.moneySignal=ev.moneySignal;await send(d);
+  document.getElementById('typeName').textContent=TYPES[ev.type][0];document.getElementById('typeText').textContent=TYPES[ev.type][1];console.log('Kérdőív válaszok:',d);
+  try{localStorage.removeItem(KEY)}catch(e){}
+  document.getElementById('doneName').textContent=(d.fullname.split(' ').slice(-1)[0]||d.fullname);
+  for(const id of ['form','prog','saved','intro'])document.getElementById(id).style.display='none';
+  const done=document.getElementById('done');done.classList.add('on');done.scrollIntoView({behavior:'smooth'});
+});
+restore();render();
+}
+</script>
+</body>
+</html>
