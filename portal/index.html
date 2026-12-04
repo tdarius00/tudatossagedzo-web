@@ -149,16 +149,18 @@ async function loadClient(user){
 }
 
 async function loadAdmin(){
-  const [l,r,u]=await Promise.all([
+  const [l,r,u,pr]=await Promise.all([
     sb.from('leads').select('*').order('created_at',{ascending:false}),
     sb.from('questionnaire_responses').select('*').order('created_at',{ascending:false}),
-    sb.from('profiles').select('*').order('created_at',{ascending:false})]);
-  data={leads:l.data||[],resp:r.data||[],users:u.data||[]};
+    sb.from('profiles').select('*').order('created_at',{ascending:false}),
+    sb.from('prospect_responses').select('*').order('created_at',{ascending:false})]);
+  const resp=[...(r.data||[]).map(x=>({...x,src:'Ügyfél (portál)'})),...(pr.data||[]).map(x=>({...x,src:'Érdeklődő (ismerkedő kérdőív)'}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  data={leads:l.data||[],resp,users:u.data||[]};
   $('nLeads').textContent=data.leads.length;$('nResp').textContent=data.resp.length;$('nUsers').textContent=data.users.length;
   $('leadsBody').innerHTML=data.leads.length?data.leads.map(x=>`<tr><td>${esc(x.email)}</td><td class="t">${fmt(x.created_at)}</td><td class="muted">${esc(x.source)}</td><td><button class="del" data-del-lead="${x.id}" type="button">Törlés</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Még senki nem kérte le a PDF-et.</td></tr>';
   const byUser=Object.fromEntries(data.users.map(x=>[x.id,x]));
   $('respList').innerHTML=data.resp.length?data.resp.map(x=>{const a=x.answers||{};const sig=(x.money_signal||'').split(' ')[0];
-    return `<details class="resp"><summary><strong style="color:#fff">${esc(a.fullname||byUser[x.user_id]?.email||'–')}</strong><span class="muted">${esc(byUser[x.user_id]?.email||a.email||'')}</span>${x.type?`<span class="pill">${esc(x.type)}</span>`:''}${sig?`<span class="pill ${esc(sig)}">Anyagi jelzés: ${esc(x.money_signal)}</span>`:''}<span class="muted" style="margin-left:auto">${fmt(x.created_at)}</span></summary>
+    return `<details class="resp"><summary><strong style="color:#fff">${esc(a.fullname||byUser[x.user_id]?.email||'–')}</strong><span class="muted">${esc(byUser[x.user_id]?.email||a.email||'')}</span><span class="pill">${esc(x.src)}</span>${x.type?`<span class="pill">${esc(x.type)}</span>`:''}${sig?`<span class="pill ${esc(sig)}">Anyagi jelzés: ${esc(x.money_signal)}</span>`:''}<span class="muted" style="margin-left:auto">${fmt(x.created_at)}</span></summary>
     <dl>${Object.keys(LABELS).filter(k=>a[k]!==undefined&&a[k]!==''&&!(Array.isArray(a[k])&&!a[k].length)).map(k=>`<dt>${LABELS[k]}</dt><dd>${esc(Array.isArray(a[k])?a[k].join(', '):a[k])}</dd>`).join('')}</dl></details>`}).join(''):'<p class="empty">Még nincs kitöltött kérdőív.</p>';
   const filled=new Set(data.resp.map(x=>x.user_id));
   $('usersBody').innerHTML=data.users.length?data.users.map(x=>`<tr><td>${esc(x.full_name||'–')}</td><td>${esc(x.email)}</td><td class="t">${fmt(x.created_at)}</td><td>${filled.has(x.id)?'<span class="pill Erős">Kitöltve</span>':'<span class="muted">Még nem</span>'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Még nincs regisztrált ügyfél.</td></tr>';
@@ -172,7 +174,7 @@ $('leadsBody').addEventListener('click',async e=>{const id=e.target.dataset.delL
   if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Biztos? Kattints újra';return}
   await sb.from('leads').delete().eq('id',id);loadAdmin()});
 $('csvLeads').addEventListener('click',()=>csv([['E-mail','Időpont','Forrás'],...data.leads.map(x=>[x.email,fmt(x.created_at),x.source])],'pdf-kerok.csv'));
-$('csvResp').addEventListener('click',()=>{const keys=Object.keys(LABELS);csv([['Időpont','Típus','Anyagi jelzés',...keys.map(k=>LABELS[k])],...data.resp.map(x=>[fmt(x.created_at),x.type,x.money_signal,...keys.map(k=>{const v=(x.answers||{})[k];return Array.isArray(v)?v.join(', '):v})])],'kerdoiv-valaszok.csv')});
+$('csvResp').addEventListener('click',()=>{const keys=Object.keys(LABELS);csv([['Időpont','Forrás','Típus','Anyagi jelzés',...keys.map(k=>LABELS[k])],...data.resp.map(x=>[fmt(x.created_at),x.src,x.type,x.money_signal,...keys.map(k=>{const v=(x.answers||{})[k];return Array.isArray(v)?v.join(', '):v})])],'kerdoiv-valaszok.csv')});
 $('copyLink').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('https://tudatossagedzo.hu/portal/');e.target.textContent='Kimásolva ✓'}catch(_){e.target.textContent='tudatossagedzo.hu/portal'}});
 
 $('loginForm').addEventListener('submit',async e=>{
