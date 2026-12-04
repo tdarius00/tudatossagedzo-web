@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Portál – TudatosságEdző</title>
+<link rel="icon" href="/img/logo.jpg">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{--bg:#08121B;--card:#0E1B26;--line:#1D2E3B;--ink:#E8EEF1;--muted:#9FB0B8;--tq:#1FD8C3;--grad:linear-gradient(135deg,#3BF2DC 0%,#0BC8B5 50%,#01A396 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+a{color:var(--tq)}
+h1,h2,h3{font-family:Raleway,sans-serif;color:#fff;line-height:1.15;margin:0}
+.top{border-bottom:1px solid var(--line)}
+.top div{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:Raleway,sans-serif;font-weight:800;font-size:18px}
+.brand img{width:44px;height:44px;border-radius:50%}
+.who{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted)}
+main{max-width:1100px;margin:0 auto;padding:32px 20px 72px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,32px)}
+.btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:99px;min-height:46px;padding:0 22px;cursor:pointer;color:#06141C;background:var(--grad);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid #2A3F4D}
+.btn:disabled{opacity:.6;cursor:wait}
+input[type=email],input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#091520;border:1px solid #2A3F4D;border-radius:12px;padding:12px 14px;min-height:48px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;background:#0B2B2E;border:1px solid #1A4A48;display:none}
+.msg.on{display:block}.msg.err{background:#2A1414;border-color:#5A2A2A}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 18px}
+.tab{font:inherit;font-weight:600;border:1px solid #2A3F4D;background:transparent;color:var(--ink);border-radius:99px;padding:9px 16px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--grad);color:#06141C;border-color:transparent}
+.tab .n{opacity:.75;margin-left:6px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px}
+td.t{white-space:nowrap;color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:#13303A}
+.pill.Erős{background:#0B3D3B;color:#5FF0DE}.pill.Közepes{background:#3A3310;color:#F5C451}.pill.Gyenge{background:#3A1A1A;color:#FF9A8A}
+details.resp{border-bottom:1px solid var(--line);padding:12px 0}
+details.resp summary{cursor:pointer;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+dl{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:6px 16px;margin:14px 0 4px;font-size:15px}
+dt{color:var(--muted)}dd{margin:0;white-space:pre-wrap}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.del{font:inherit;font-size:13px;background:none;border:0;color:#FF9A8A;cursor:pointer;padding:4px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+<a class="brand" href="/"><img src="/img/logo.jpg" alt="">TudatosságEdző <span class="muted" style="font-family:Inter;font-weight:500;font-size:15px">· Portál</span></a>
+<div class="who hidden" id="who"><span id="whoEmail"></span><button class="btn ghost" id="logout" type="button" style="min-height:38px;padding:0 16px">Kilépés</button></div>
+</div></header>
+
+<main>
+<p class="muted" id="loading">Betöltés…</p>
+
+<!-- BELÉPÉS -->
+<section id="login" class="hidden" style="max-width:480px;margin:6vh auto 0">
+<div class="card">
+<h1 style="font-size:30px;margin-bottom:8px">Belépés a portálra</h1>
+<p class="muted" style="margin:0 0 20px">Add meg az e-mail címed, és küldünk egy belépő linket. Jelszó nem kell.</p>
+<form id="loginForm" novalidate>
+<label for="loginEmail" style="display:block;font-weight:600;margin-bottom:8px">E-mail cím</label>
+<input id="loginEmail" type="email" autocomplete="email" required>
+<button class="btn" id="loginBtn" type="submit" style="width:100%;margin-top:14px">Belépő link küldése</button>
+</form>
+<div class="msg" id="loginMsg" role="status"></div>
+</div>
+</section>
+
+<!-- ÜGYFÉL -->
+<section id="client" class="hidden">
+<h1 style="font-size:clamp(28px,5vw,38px)">Szia<span id="clientName"></span>!</h1>
+<p class="muted" style="max-width:640px">Ez a saját felületed. Itt töltheted ki a felmérő kérdőívet, és később itt éred el az anyagaidat is.</p>
+<div class="card" style="margin-top:22px;max-width:720px">
+<div id="clientTodo">
+<h2 style="font-size:22px;margin-bottom:8px">Felmérő kérdőív</h2>
+<p class="muted" style="margin:0 0 18px">Kb. 5–7 perc. A válaszaid alapján Dominik személyesen jelentkezik nálad.</p>
+<a class="btn" href="/portal/kerdoiv/">Kitöltöm a kérdőívet</a>
+</div>
+<div id="clientDone" class="hidden">
+<h2 style="font-size:22px;margin-bottom:8px">Köszönjük, megkaptuk a kérdőívedet!</h2>
+<p class="muted" style="margin:0">Kitöltve: <span id="clientDoneAt"></span>. Dominik hamarosan személyesen jelentkezik.</p>
+</div>
+</div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="hidden">
+<h1 style="font-size:clamp(28px,5vw,38px)">Admin</h1>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" data-tab="leads" aria-selected="true">Ingyenes PDF kérők<span class="n" id="nLeads"></span></button>
+<button class="tab" role="tab" data-tab="resp" aria-selected="false">Kérdőív kitöltések<span class="n" id="nResp"></span></button>
+<button class="tab" role="tab" data-tab="users" aria-selected="false">Ügyfelek<span class="n" id="nUsers"></span></button>
+</div>
+
+<div class="card" data-panel="leads">
+<div class="bar"><p class="muted" style="margin:0">Akik a főoldalon lekérték „A 10 perces stresszreset” PDF-et.</p><button class="btn ghost" type="button" id="csvLeads">Letöltés (CSV)</button></div>
+<div class="scroll"><table><thead><tr><th>E-mail</th><th>Mikor</th><th>Forrás</th><th></th></tr></thead><tbody id="leadsBody"></tbody></table></div>
+</div>
+
+<div class="card hidden" data-panel="resp">
+<div class="bar"><p class="muted" style="margin:0">Kattints egy sorra a teljes válaszokért.</p><button class="btn ghost" type="button" id="csvResp">Letöltés (CSV)</button></div>
+<div id="respList"></div>
+</div>
+
+<div class="card hidden" data-panel="users">
+<div class="bar"><p class="muted" style="margin:0">Regisztrált ügyfelek. Új ügyfélnek küldd el ezt a linket: <strong style="color:#fff">tudatossagedzo.hu/portal</strong></p><button class="btn ghost" type="button" id="copyLink">Link másolása</button></div>
+<div class="scroll"><table><thead><tr><th>Név</th><th>E-mail</th><th>Regisztrált</th><th>Kérdőív</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+</div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const SB_URL='https://ofgpmjwoidhbpaxpdlts.supabase.co', SB_KEY='sb_publishable_SE90WxnP86VPRs4hYHGAJA_3DGwnsiE';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>new Date(d).toLocaleString('hu-HU',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+const show=id=>['loading','login','client','admin'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
+const LABELS={fullname:'Teljes név',age:'Életkor',phone:'Telefonszám',email:'E-mail',job:'Mivel foglalkozik',areas:'Elakadás területei',struggle:'Mivel küzd leginkább',blockers:'Mi tartja vissza',since:'Mióta érzi',truth:'Melyik igaz rá',savings:'Félretett pénz',challenges:'Legnagyobb kihívások',goal:'Célok 6 hónapra',mainGoal:'Legfontosabb cél',urgency:'Sürgősség',t_windfall:'Teszt: 500 000 Ft',t_buy:'Teszt: ha megtetszik valami',t_invest:'Teszt: fejlődésre költés',t_month:'Teszt: hónap vége',t_motive:'Teszt: mi hajtja',t_fail:'Teszt: ha nem sikerül',weeklyTime:'Heti idő',tried:'Mit tett eddig',readiness:'Befektetési hajlandóság (1–10)',start:'Mikor kezdene',decision:'Hogyan dönt',format:'Forma',intro:'Bemutatkozás',heard:'Honnan hallott',news:'Hírlevél'};
+let data={leads:[],resp:[],users:[]};
+
+function csv(rows,name){
+  const s=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+s],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();
+}
+
+async function route(session){
+  if(!session){show('login');$('who').classList.add('hidden');return}
+  $('who').classList.remove('hidden');$('whoEmail').textContent=session.user.email;
+  const {data:isAdmin}=await sb.rpc('is_admin');
+  if(isAdmin){show('admin');loadAdmin()}else{show('client');loadClient(session.user)}
+}
+
+async function loadClient(user){
+  const {data:p}=await sb.from('profiles').select('full_name').eq('id',user.id).maybeSingle();
+  $('clientName').textContent=p&&p.full_name?', '+p.full_name.split(' ').slice(-1)[0]:'';
+  const {data:r}=await sb.from('questionnaire_responses').select('created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1);
+  const done=r&&r.length;$('clientTodo').classList.toggle('hidden',!!done);$('clientDone').classList.toggle('hidden',!done);
+  if(done)$('clientDoneAt').textContent=fmt(r[0].created_at);
+}
+
+async function loadAdmin(){
+  const [l,r,u]=await Promise.all([
+    sb.from('leads').select('*').order('created_at',{ascending:false}),
+    sb.from('questionnaire_responses').select('*').order('created_at',{ascending:false}),
+    sb.from('profiles').select('*').order('created_at',{ascending:false})]);
+  data={leads:l.data||[],resp:r.data||[],users:u.data||[]};
+  $('nLeads').textContent=data.leads.length;$('nResp').textContent=data.resp.length;$('nUsers').textContent=data.users.length;
+  $('leadsBody').innerHTML=data.leads.length?data.leads.map(x=>`<tr><td>${esc(x.email)}</td><td class="t">${fmt(x.created_at)}</td><td class="muted">${esc(x.source)}</td><td><button class="del" data-del-lead="${x.id}" type="button">Törlés</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Még senki nem kérte le a PDF-et.</td></tr>';
+  const byUser=Object.fromEntries(data.users.map(x=>[x.id,x]));
+  $('respList').innerHTML=data.resp.length?data.resp.map(x=>{const a=x.answers||{};const sig=(x.money_signal||'').split(' ')[0];
+    return `<details class="resp"><summary><strong style="color:#fff">${esc(a.fullname||byUser[x.user_id]?.email||'–')}</strong><span class="muted">${esc(byUser[x.user_id]?.email||a.email||'')}</span>${x.type?`<span class="pill">${esc(x.type)}</span>`:''}${sig?`<span class="pill ${esc(sig)}">Anyagi jelzés: ${esc(x.money_signal)}</span>`:''}<span class="muted" style="margin-left:auto">${fmt(x.created_at)}</span></summary>
+    <dl>${Object.keys(LABELS).filter(k=>a[k]!==undefined&&a[k]!==''&&!(Array.isArray(a[k])&&!a[k].length)).map(k=>`<dt>${LABELS[k]}</dt><dd>${esc(Array.isArray(a[k])?a[k].join(', '):a[k])}</dd>`).join('')}</dl></details>`}).join(''):'<p class="empty">Még nincs kitöltött kérdőív.</p>';
+  const filled=new Set(data.resp.map(x=>x.user_id));
+  $('usersBody').innerHTML=data.users.length?data.users.map(x=>`<tr><td>${esc(x.full_name||'–')}</td><td>${esc(x.email)}</td><td class="t">${fmt(x.created_at)}</td><td>${filled.has(x.id)?'<span class="pill Erős">Kitöltve</span>':'<span class="muted">Még nem</span>'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Még nincs regisztrált ügyfél.</td></tr>';
+}
+
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
+  document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==t.dataset.tab));
+}));
+$('leadsBody').addEventListener('click',async e=>{const id=e.target.dataset.delLead;if(!id)return;
+  if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='Biztos? Kattints újra';return}
+  await sb.from('leads').delete().eq('id',id);loadAdmin()});
+$('csvLeads').addEventListener('click',()=>csv([['E-mail','Időpont','Forrás'],...data.leads.map(x=>[x.email,fmt(x.created_at),x.source])],'pdf-kerok.csv'));
+$('csvResp').addEventListener('click',()=>{const keys=Object.keys(LABELS);csv([['Időpont','Típus','Anyagi jelzés',...keys.map(k=>LABELS[k])],...data.resp.map(x=>[fmt(x.created_at),x.type,x.money_signal,...keys.map(k=>{const v=(x.answers||{})[k];return Array.isArray(v)?v.join(', '):v})])],'kerdoiv-valaszok.csv')});
+$('copyLink').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('https://tudatossagedzo.hu/portal/');e.target.textContent='Kimásolva ✓'}catch(_){e.target.textContent='tudatossagedzo.hu/portal'}});
+
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const email=$('loginEmail').value.trim();const m=$('loginMsg');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m.textContent='Kérlek, adj meg egy érvényes e-mail címet.';m.className='msg on err';return}
+  $('loginBtn').disabled=true;
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:'https://tudatossagedzo.hu/portal/'}});
+  $('loginBtn').disabled=false;
+  if(error){m.textContent='Most nem sikerült elküldeni a linket. Próbáld újra pár perc múlva. ('+error.message+')';m.className='msg on err'}
+  else{m.innerHTML='Elküldtük a belépő linket ide: <strong>'+esc(email)+'</strong>. Nézd meg a postafiókodat (a spam mappát is), és kattints a linkre.';m.className='msg on'}
+});
+$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+
+sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT')route(session)});
+sb.auth.getSession().then(({data})=>route(data.session));
+}
+</script>
+</body>
+</html>
