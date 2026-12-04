@@ -286,11 +286,11 @@ img{max-width:100%}
 <h2 style="font-family: Raleway, sans-serif; font-weight: 800; font-size: 30px; line-height: 1.2; margin: 0 0 10px; color: #FFFFFF">Még nem döntöttél? Kezdd az ingyenes útmutatóval.</h2>
 <p style="margin: 0; color: #B7C3C9"><strong style="color: #FFFFFF">A 10 perces stresszreset</strong> – 3 egyszerű gyakorlat, amivel még ma nyugodtabb lehetsz, és egy 7 napos követő, hogy szokássá is váljon. 7 oldalas PDF, elküldjük e-mailben.</p>
 </div>
-<!-- TEENDŐ: az action-t a hírlevélküldő (pl. MailerLite) feliratkozó űrlapjának címére kell állítani -->
-<form action="#" method="post" style="flex: 1 1 380px; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px">
+<form id="leadForm" novalidate style="flex: 1 1 380px; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px">
 <label for="lm-email" style="position: absolute; clip: rect(0 0 0 0); width: 1px; height: 1px; overflow: hidden">E-mail címed</label>
 <input id="lm-email" name="email" type="email" required autocomplete="email" placeholder="E-mail címed" style="flex: 1 1 220px; min-width: 0; background: #08121B; border: 1px solid #33424A; color: #FFFFFF; border-radius: 999px; padding: 15px 20px; font-size: 16px; font-family: Inter, sans-serif">
 <button class="btn" type="submit" style="background: linear-gradient(135deg, #3BF2DC 0%, #0BC8B5 50%, #01A396 100%); color: #06141C; border: none; padding: 15px 24px; border-radius: 999px; font-weight: 700; font-size: 16px; cursor: pointer; font-family: Inter, sans-serif">Kérem a PDF-et</button>
+<p id="leadNote" style="flex-basis: 100%; margin: 4px 0 0; font-size: 13px; color: #8A979E">Az e-mail címed megadásával elfogadod az <a href="/adatvedelmi-tajekoztato/">Adatvédelmi tájékoztatót</a>. Spam nincs, bármikor kérheted a törlést.</p>
 </form>
 </div>
 </section>
@@ -372,6 +372,29 @@ img{max-width:100%}
 </div>
 <script>
 document.querySelectorAll('.ytf').forEach(function(b){b.addEventListener('click',function(){var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.yt+'?rel=0&autoplay=1';f.title=b.getAttribute('aria-label');f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';b.replaceWith(f)})});
+</script>
+<dialog id="leadModal" aria-labelledby="leadTitle" style="box-sizing: border-box; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.6; max-width: 460px; width: calc(100% - 32px); border: 1px solid #1A4A48; border-radius: 22px; background: #0E1B26; color: #E8EEF1; padding: 32px; text-align: center">
+<img src="/img/stresszreset-borito.jpg" alt="" style="width: 120px; border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,0.5); margin-bottom: 18px">
+<h2 id="leadTitle" style="font-family: Raleway, sans-serif; font-weight: 800; font-size: 26px; margin: 0 0 8px; color: #FFFFFF">Itt az ingyenes anyagod!</h2>
+<p style="margin: 0 0 22px; color: #B7C3C9">A 10 perces stresszreset – 7 oldalas PDF. Töltsd le, és kezdd el még ma.</p>
+<a class="btn" href="/letoltes/a-10-perces-stresszreset.pdf" download style="display: flex; align-items: center; justify-content: center; min-height: 52px; background: linear-gradient(135deg, #3BF2DC 0%, #0BC8B5 50%, #01A396 100%); color: #06141C; border-radius: 999px; font-weight: 700; text-decoration: none">Letöltöm a PDF-et</a>
+<button type="button" id="leadClose" style="margin-top: 12px; background: none; border: 0; color: #9FB0B8; font: inherit; cursor: pointer; padding: 8px">Bezárás</button>
+</dialog>
+<style>#leadModal::backdrop{background:rgba(3,8,12,.75)}</style>
+<script>
+(function(){
+var f=document.getElementById('leadForm');if(!f)return;
+var SB='https://ofgpmjwoidhbpaxpdlts.supabase.co/rest/v1/leads',KEY='sb_publishable_SE90WxnP86VPRs4hYHGAJA_3DGwnsiE';
+var m=document.getElementById('leadModal');
+document.getElementById('leadClose').addEventListener('click',function(){m.close()});
+f.addEventListener('submit',function(e){
+  e.preventDefault();var i=f.querySelector('input[type=email]'),b=f.querySelector('button'),n=document.getElementById('leadNote'),v=i.value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){n.textContent='Kérlek, adj meg egy érvényes e-mail címet.';n.style.color='#FF8A80';i.focus();return}
+  b.disabled=true;b.textContent='Pillanat…';
+  fetch(SB,{method:'POST',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({email:v,source:'stresszreset-pdf'})})
+  .catch(function(){}).then(function(){b.disabled=false;b.textContent='Kérem a PDF-et';f.reset();if(m.showModal)m.showModal();else location.href='/letoltes/a-10-perces-stresszreset.pdf'});
+});
+})();
 </script>
 </body>
 </html>
