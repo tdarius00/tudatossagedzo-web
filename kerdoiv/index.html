@@ -47,14 +47,14 @@ h1,h2{font-family:Raleway,sans-serif;font-weight:800;line-height:1.1;text-wrap:b
 <p>Nincs jó vagy rossz válasz – írj őszintén, a válaszaidat bizalmasan kezelem.</p>
 </section>
 
-<div class="prog" id="prog" hidden>
+<div class="prog" id="prog">
 <div class="prog-row"><span id="stepName">Alapadatok</span><span id="stepNum">1 / 6</span></div>
 <div class="bar"><i id="barFill"></i></div>
 </div>
 
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,34px)}
-.step{display:block}.step+.step{margin-top:40px;padding-top:36px;border-top:1px solid var(--line)}
+.step{display:none}.step.on{display:block;animation:in .3s ease}
 .stepnum{display:inline-block;font-size:13px;font-weight:600;color:var(--tq);margin-bottom:6px}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .step h2{font-size:clamp(24px,4.5vw,30px);margin-bottom:6px}
@@ -145,9 +145,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 </div></div>
 </div>
 
-<div class="step" data-name="Háttér">
-<h2>Honnan indulsz?</h2>
-<p class="sub">A változás könnyebb, ha tisztán látjuk a kiindulópontot.</p>
+<div class="step" data-name="Céljaid">
+<h2>Hová szeretnél eljutni?</h2>
+<p class="sub">Képzeld el magad fél év múlva, amikor már túl vagy az elakadásokon.</p>
+<div class="f" data-req><label for="goal">Milyen célokat szeretnél elérni a következő 6 hónapban? <span class="req">*</span></label>
+<textarea id="goal" name="goal" placeholder="Pl. Elindítom a saját vállalkozásomat, és az első ügyfeleim már fizetnek…"></textarea></div>
 <div class="f" data-req><span class="lbl">A tudatos fejlődés és az előrelépés sokkal könnyebb, ha van egy kis tartalékod. Te most hol tartasz ebben? <span class="req">*</span></span>
 <div class="opts">
 <label class="opt"><input type="radio" name="savings" value="Jelentős vagyont sikerült építeni (megvan az anyagi biztonságom)"><span>Jelentős vagyont sikerült építeni (megvan az anyagi biztonságom)</span></label>
@@ -155,13 +157,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 <label class="opt"><input type="radio" name="savings" value="Jól keresek, de csak keveset teszek félre"><span>Jól keresek, de csak keveset teszek félre</span></label>
 <label class="opt"><input type="radio" name="savings" value="Nem tudok félretenni"><span>Nem tudok félretenni</span></label>
 </div></div>
-</div>
-
-<div class="step" data-name="Céljaid">
-<h2>Hová szeretnél eljutni?</h2>
-<p class="sub">Képzeld el magad fél év múlva, amikor már túl vagy az elakadásokon.</p>
-<div class="f" data-req><label for="goal">Milyen célokat szeretnél elérni a következő 6 hónapban? <span class="req">*</span></label>
-<textarea id="goal" name="goal" placeholder="Pl. Elindítom a saját vállalkozásomat, és az első ügyfeleim már fizetnek…"></textarea></div>
 </div>
 
 <div class="step" data-name="Típusteszt">
@@ -293,7 +288,7 @@ const MULTI=['areas','blockers','tried'];
 document.getElementById('scale').innerHTML=Array.from({length:10},(_,i)=>`<label class="opt"><input type="radio" name="readiness" value="${i+1}"><span>${i+1}</span></label>`).join('');
 const steps=[...document.querySelectorAll('.step')];
 const form=document.getElementById('form'),back=document.getElementById('back'),next=document.getElementById('next');
-const KEY='te-ismerkedo-kerdoiv-v1';let cur=0;
+const KEY='te-ismerkedo-kerdoiv-v3';let cur=0;
 for(const f of document.querySelectorAll('.f[data-req]')){const e=document.createElement('div');e.className='err';e.textContent=f.hasAttribute('data-email')?'Kérlek, adj meg egy érvényes e-mail címet.':f.hasAttribute('data-check')?'A beküldéshez szükség van a hozzájárulásodra.':'Ez a kérdés kötelező.';f.appendChild(e)}
 function filled(f){
   const box=f.querySelectorAll('input[type=radio],input[type=checkbox]');
@@ -302,9 +297,9 @@ function filled(f){
   if(f.hasAttribute('data-email'))return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   return v.length>0;
 }
-function validate(){
+function validate(i){
   let first=null;
-  for(const f of form.querySelectorAll('.f[data-req]')){const ok=filled(f);f.querySelector('.err').classList.toggle('on',!ok);if(!ok&&!first)first=f}
+  for(const f of steps[i].querySelectorAll('.f[data-req]')){const ok=filled(f);f.querySelector('.err').classList.toggle('on',!ok);if(!ok&&!first)first=f}
   if(first)first.scrollIntoView({block:'center',behavior:'smooth'});
   return !first;
 }
@@ -323,8 +318,11 @@ function evaluate(){
   return {type,moneySignal:(m>=9?'Erős':m>=5?'Közepes':'Gyenge')+' ('+m+'/13)'};
 }
 function render(){
-  steps.forEach((s,i)=>{if(!s.querySelector('.stepnum')){const n=document.createElement('span');n.className='stepnum';n.textContent=(i+1)+'. rész – '+s.dataset.name;s.prepend(n)}});
-  back.hidden=true;next.textContent='Beküldöm';
+  steps.forEach((s,i)=>s.classList.toggle('on',i===cur));
+  back.hidden=cur===0;next.textContent=cur===steps.length-1?'Beküldöm':'Tovább';
+  document.getElementById('stepName').textContent=steps[cur].dataset.name;
+  document.getElementById('stepNum').textContent=(cur+1)+' / '+steps.length;
+  document.getElementById('barFill').style.width=((cur+1)/steps.length*100)+'%';
 }
 function collect(){
   const d={};
@@ -333,10 +331,11 @@ function collect(){
     if(el.type==='radio'){if(el.checked)d[el.name]=el.value}else if(el.type==='checkbox'){d[el.name]=el.checked?'Igen':'Nem'}else d[el.name]=el.value.trim()}
   return d;
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(collect()))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(Object.assign(collect(),{_step:cur})))}catch(e){}}
 function restore(){
   let d;try{d=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(!d)return;
+  cur=Math.min(d._step||0,steps.length-1);
   for(const el of form.elements){if(!el.name||d[el.name]===undefined)continue;const v=d[el.name];
     if(el.type==='radio')el.checked=el.value===v;else if(el.type==='checkbox')el.checked=Array.isArray(v)?v.includes(el.value):v==='Igen';else el.value=v}
 }
@@ -351,7 +350,8 @@ form.addEventListener('input',()=>{save()});
 form.addEventListener('change',()=>{save()});
 form.addEventListener('submit',async e=>{
   e.preventDefault();
-  if(!validate())return;
+  if(!validate(cur))return;
+  if(cur<steps.length-1){cur++;render();save();document.getElementById('prog').scrollIntoView({behavior:'smooth'});return}
   next.disabled=true;next.textContent='Küldés…';
   const d=collect();const ev=evaluate();d.type=TYPES[ev.type][0];d.moneySignal=ev.moneySignal;const err=await send(d);
   if(err){next.disabled=false;next.textContent='Beküldöm';alert_box('Nem sikerült elküldeni. Ellenőrizd az internetkapcsolatot, és próbáld újra.');return}
@@ -361,6 +361,7 @@ form.addEventListener('submit',async e=>{
   for(const id of ['form','prog','saved','intro'])document.getElementById(id).style.display='none';
   const done=document.getElementById('done');done.classList.add('on');done.scrollIntoView({behavior:'smooth'});
 });
+back.addEventListener('click',()=>{if(cur>0){cur--;render();save();document.getElementById('prog').scrollIntoView({behavior:'smooth'})}});
 function alert_box(t){let m=document.getElementById('sendErr');if(!m){m=document.createElement('p');m.id='sendErr';m.style.cssText='color:#FF8A80;margin:12px 0 0';document.querySelector('.nav').after(m)}m.textContent=t}
 restore();otherToggle();render();
 }
