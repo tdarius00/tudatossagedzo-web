@@ -23,7 +23,7 @@ main{max-width:1100px;margin:0 auto;padding:32px 20px 72px}
 .btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:99px;min-height:46px;padding:0 22px;cursor:pointer;color:#06141C;background:var(--grad);text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid #2A3F4D}
 .btn:disabled{opacity:.6;cursor:wait}
-input[type=email],input[type=text]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#091520;border:1px solid #2A3F4D;border-radius:12px;padding:12px 14px;min-height:48px}
+input[type=email],input[type=text],input[type=password]{box-sizing:border-box;width:100%;font:inherit;font-size:16px;color:var(--ink);background:#091520;border:1px solid #2A3F4D;border-radius:12px;padding:12px 14px;min-height:48px}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--tq);outline-offset:2px}
 .msg{margin-top:14px;padding:12px 14px;border-radius:12px;background:#0B2B2E;border:1px solid #1A4A48;display:none}
 .msg.on{display:block}.msg.err{background:#2A1414;border-color:#5A2A2A}
@@ -81,11 +81,14 @@ dialog.rv::backdrop{background:rgba(3,8,12,.75)}
 <section id="login" class="hidden" style="max-width:480px;margin:6vh auto 0">
 <div class="card">
 <h1 style="font-size:30px;margin-bottom:8px">Belépés a portálra</h1>
-<p class="muted" style="margin:0 0 20px">Add meg az e-mail címed, és küldünk egy belépő linket. Jelszó nem kell.</p>
+<p class="muted" style="margin:0 0 20px">Lépj be az e-mail címeddel és a jelszavaddal. Ha még nincs jelszavad, kérj belépő linket e-mailben.</p>
 <form id="loginForm" novalidate>
 <label for="loginEmail" style="display:block;font-weight:600;margin-bottom:8px">E-mail cím</label>
-<input id="loginEmail" type="email" autocomplete="email" required>
-<button class="btn" id="loginBtn" type="submit" style="width:100%;margin-top:14px">Belépő link küldése</button>
+<input id="loginEmail" type="email" autocomplete="username" required>
+<label for="loginPw" style="display:block;font-weight:600;margin:14px 0 8px">Jelszó</label>
+<input id="loginPw" type="password" autocomplete="current-password">
+<button class="btn" id="loginBtn" type="submit" style="width:100%;margin-top:14px">Belépés</button>
+<button class="btn ghost" id="linkBtn" type="button" style="width:100%;margin-top:10px">Belépő link kérése e-mailben</button>
 </form>
 <div class="msg" id="loginMsg" role="status"></div>
 </div>
@@ -110,7 +113,19 @@ dialog.rv::backdrop{background:rgba(3,8,12,.75)}
 
 <!-- ADMIN -->
 <section id="admin" class="hidden">
-<h1 style="font-size:clamp(28px,5vw,38px)">Admin</h1>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between"><h1 style="font-size:clamp(28px,5vw,38px);margin:0">Admin</h1><button class="btn ghost" type="button" id="pwToggle" style="min-height:40px;padding:0 18px">Jelszó beállítása</button></div>
+<div class="card hidden" id="pwCard" style="margin-top:16px;max-width:480px">
+<form id="pwForm" novalidate>
+<p class="muted" style="margin:0 0 14px">Állíts be egy jelszót, és legközelebb e-mailes link nélkül, az e-mail címeddel és ezzel a jelszóval tudsz belépni. Legalább 8 karakter legyen.</p>
+<input type="email" id="pwUser" autocomplete="username" hidden>
+<label for="pw1" style="display:block;font-weight:600;margin-bottom:8px">Új jelszó</label>
+<input id="pw1" type="password" autocomplete="new-password" minlength="8">
+<label for="pw2" style="display:block;font-weight:600;margin:14px 0 8px">Új jelszó még egyszer</label>
+<input id="pw2" type="password" autocomplete="new-password" minlength="8">
+<button class="btn" type="submit" id="pwBtn" style="width:100%;margin-top:14px">Jelszó mentése</button>
+<div class="msg" id="pwMsg" role="status"></div>
+</form>
+</div>
 <div class="tabs" role="tablist">
 <button class="tab" role="tab" data-tab="leads" aria-selected="true">Ingyenes PDF kérők<span class="n" id="nLeads"></span></button>
 <button class="tab" role="tab" data-tab="resp" aria-selected="false">Kérdőív kitöltések<span class="n" id="nResp"></span></button>
@@ -138,7 +153,7 @@ dialog.rv::backdrop{background:rgba(3,8,12,.75)}
 <script>
 {
 const SB_URL='https://ofgpmjwoidhbpaxpdlts.supabase.co', SB_KEY='sb_publishable_SE90WxnP86VPRs4hYHGAJA_3DGwnsiE';
-const sb=supabase.createClient(SB_URL,SB_KEY);
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=d=>new Date(d).toLocaleString('hu-HU',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -221,14 +236,36 @@ $('csvLeads').addEventListener('click',()=>csv([['E-mail','Időpont','Forrás'],
 $('csvResp').addEventListener('click',()=>{const keys=Object.keys(LABELS);csv([['Időpont','Forrás','Típus','Anyagi jelzés',...keys.map(k=>LABELS[k])],...data.resp.map(x=>[fmt(x.created_at),x.src,x.type,x.money_signal,...keys.map(k=>{const v=(x.answers||{})[k];return Array.isArray(v)?v.join(', '):v})])],'kerdoiv-valaszok.csv')});
 $('copyLink').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('https://tudatossagedzo.hu/portal/');e.target.textContent='Kimásolva ✓'}catch(_){e.target.textContent='tudatossagedzo.hu/portal'}});
 
-$('loginForm').addEventListener('submit',async e=>{
-  e.preventDefault();const email=$('loginEmail').value.trim();const m=$('loginMsg');
+async function sendLink(){
+  const email=$('loginEmail').value.trim();const m=$('loginMsg');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m.textContent='Kérlek, adj meg egy érvényes e-mail címet.';m.className='msg on err';return}
-  $('loginBtn').disabled=true;
+  $('linkBtn').disabled=true;
   const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:'https://tudatossagedzo.hu/portal/'}});
-  $('loginBtn').disabled=false;
+  $('linkBtn').disabled=false;
   if(error){m.textContent='Most nem sikerült elküldeni a linket. Próbáld újra pár perc múlva. ('+error.message+')';m.className='msg on err'}
   else{m.innerHTML='Elküldtük a belépő linket ide: <strong>'+esc(email)+'</strong>. Nézd meg a postafiókodat (a spam mappát is), és kattints a linkre.';m.className='msg on'}
+}
+$('linkBtn').addEventListener('click',sendLink);
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const email=$('loginEmail').value.trim(),password=$('loginPw').value;const m=$('loginMsg');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){m.textContent='Kérlek, adj meg egy érvényes e-mail címet.';m.className='msg on err';return}
+  if(!password){m.textContent='Add meg a jelszavad, vagy kérj belépő linket e-mailben az alsó gombbal.';m.className='msg on err';return}
+  $('loginBtn').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  $('loginBtn').disabled=false;
+  if(error){m.textContent='Hibás e-mail cím vagy jelszó. Ha még nem állítottál be jelszót, kérj belépő linket e-mailben.';m.className='msg on err'}
+  else{m.className='msg';$('loginPw').value=''}
+});
+$('pwToggle').addEventListener('click',()=>{$('pwCard').classList.toggle('hidden');$('pwUser').value=$('whoEmail').textContent});
+$('pwForm').addEventListener('submit',async e=>{
+  e.preventDefault();const a=$('pw1').value,b=$('pw2').value,m=$('pwMsg');
+  if(a.length<8){m.textContent='A jelszó legalább 8 karakter legyen.';m.className='msg on err';return}
+  if(a!==b){m.textContent='A két jelszó nem egyezik.';m.className='msg on err';return}
+  $('pwBtn').disabled=true;
+  const {error}=await sb.auth.updateUser({password:a});
+  $('pwBtn').disabled=false;
+  if(error){m.textContent='Nem sikerült menteni: '+error.message;m.className='msg on err'}
+  else{$('pw1').value=$('pw2').value='';m.textContent='Kész! Mostantól az e-mail címeddel és ezzel a jelszóval is be tudsz lépni.';m.className='msg on'}
 });
 $('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
 
