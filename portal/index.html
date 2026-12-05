@@ -46,6 +46,24 @@ details.resp summary{cursor:pointer;display:flex;gap:12px;flex-wrap:wrap;align-i
 dl{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:6px 16px;margin:14px 0 4px;font-size:15px}
 dt{color:var(--muted)}dd{margin:0;white-space:pre-wrap}
 @media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dd{margin-bottom:8px}}
+.rrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:14px 6px;cursor:pointer;border-radius:10px}
+.rrow:hover{background:#0F1E29}
+.rrow .nm{color:#fff;font-weight:700;text-decoration:underline;text-decoration-color:#2A3F4D;text-underline-offset:3px}
+dialog.rv{width:min(760px,94vw);max-height:90vh;padding:0;border:1px solid var(--line);border-radius:20px;background:#0C1822;color:var(--ink);font-family:Inter,sans-serif;box-sizing:border-box}
+dialog.rv::backdrop{background:rgba(3,8,12,.75)}
+.rv-head{position:sticky;top:0;background:#0C1822;padding:22px 26px 16px;border-bottom:1px solid var(--line);z-index:1}
+.rv-head h2{margin:0 0 6px;font-size:26px}
+.rv-head .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.rv-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid #2A3F4D;background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.rv-body{padding:8px 26px 26px}
+.rv-sec{margin-top:22px}
+.rv-sec h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--tq);margin:0 0 10px}
+.rv-q{background:#091520;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.rv-q .q{color:var(--muted);font-size:14px;margin-bottom:6px}
+.rv-q .a{color:#fff;white-space:pre-wrap;font-size:16px}
+.rv-q .a.none{color:#5C6F7B;font-style:italic}
+.rv-chip{display:inline-block;padding:4px 12px;border-radius:99px;background:#13303A;margin:0 6px 6px 0;font-size:15px}
+@media print{body>*:not(dialog){display:none!important}dialog.rv{position:static;max-height:none;border:0;width:100%}.rv-x,.rv-print{display:none}}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 .del{font:inherit;font-size:13px;background:none;border:0;color:#FF9A8A;cursor:pointer;padding:4px}
 </style>
@@ -105,7 +123,7 @@ dt{color:var(--muted)}dd{margin:0;white-space:pre-wrap}
 </div>
 
 <div class="card hidden" data-panel="resp">
-<div class="bar"><p class="muted" style="margin:0">Kattints egy sorra a teljes válaszokért.</p><button class="btn ghost" type="button" id="csvResp">Letöltés (CSV)</button></div>
+<div class="bar"><p class="muted" style="margin:0">Kattints egy névre a teljes kitöltött kérdőívért.</p><button class="btn ghost" type="button" id="csvResp">Letöltés (CSV)</button></div>
 <div id="respList"></div>
 </div>
 
@@ -126,6 +144,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=d=>new Date(d).toLocaleString('hu-HU',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
 const show=id=>['loading','login','client','admin'].forEach(x=>$(x).classList.toggle('hidden',x!==id));
 const LABELS={fullname:'Teljes név',age:'Életkor',phone:'Telefonszám',email:'E-mail',job:'Mivel foglalkozik',areas:'Elakadás területei',areas_other:'Elakadás – egyéb',mainGoal_other:'Cél – egyéb',heard_other:'Honnan hallott – egyéb',blockers_other:'Visszatartó – egyéb',struggle:'Mivel küzd leginkább',blockers:'Mi tartja vissza',since:'Mióta érzi',truth:'Melyik igaz rá',savings:'Anyagi háttér',challenges:'Legnagyobb kihívások',goal:'Cél a saját szavaival',mainGoal:'Legfontosabb cél',urgency:'Sürgősség',t_windfall:'Teszt: 500 000 Ft',t_buy:'Teszt: ha megtetszik valami',t_invest:'Teszt: fejlődésre költés',t_month:'Teszt: hónap vége',t_motive:'Teszt: mi hajtja',t_fail:'Teszt: ha nem sikerül',weeklyTime:'Heti idő',tried:'Mit tett eddig',readiness:'Befektetési hajlandóság (1–10)',start:'Mikor kezdene',decision:'Hogyan dönt',format:'Forma',intro:'Bemutatkozás',extra:'Egyéb megjegyzés',heard:'Honnan hallott',news:'Hírlevél'};
+const SECTIONS=[["Alapadatok", [["fullname", "Teljes neved"], ["age", "Hány éves vagy?"], ["phone", "Telefonszámod"], ["email", "E-mail címed"], ["job", "Írd le részletesen, mivel foglalkozol jelenleg"]]], ["Elakadások", [["areas", "Az életed mely területén érzed most a legnagyobb elakadást?"], ["struggle", "Írd le, milyen elakadásokkal, kihívásokkal küzdesz most a leginkább"], ["blockers", "Mi tart vissza leginkább attól, hogy változtass?"], ["since", "Mióta érzed, hogy változtatnod kellene?"]]], ["Céljaid", [["goal", "Milyen célokat szeretnél elérni a következő 6 hónapban?"], ["savings", "A tudatos fejlődés és az előrelépés sokkal könnyebb, ha van egy kis tartalékod. Te most hol tartasz ebben?"]]], ["Típusteszt", [["t_windfall", "Ha váratlanul kapnál 500 000 forintot, mit kezdenél vele?"], ["t_buy", "Ha megtetszik valami, ami sokat adhat neked (pl. egy jó tanfolyam), mit teszel?"], ["t_motive", "Mi hajt leginkább az életben?"]]], ["Változás", [["weeklyTime", "Hetente mennyi időt tudnál a változásra fordítani?"], ["tried", "Mit tettél eddig azért, hogy továbblépj?"], ["readiness", "Mennyire vagy kész befektetni magadba – időt, energiát és anyagiakat –, hogy ez végre megváltozzon? (1–10)"], ["start", "Ha megtalálod a neked való utat, mikor kezdenél bele?"], ["decision", "Az ilyen fontos döntéseket hogyan hozod meg?"], ["format", "Milyen forma állna hozzád közelebb?"]]], ["Beküldés", [["intro", "Van még valami, amit fontosnak tartasz elmondani?"], ["heard", "Honnan hallottál rólam?"], ["news", "Kér hírlevelet?"]]]];
 let data={leads:[],resp:[],users:[]};
 
 function csv(rows,name){
@@ -159,13 +178,38 @@ async function loadAdmin(){
   $('nLeads').textContent=data.leads.length;$('nResp').textContent=data.resp.length;$('nUsers').textContent=data.users.length;
   $('leadsBody').innerHTML=data.leads.length?data.leads.map(x=>`<tr><td>${esc(x.email)}</td><td class="t">${fmt(x.created_at)}</td><td class="muted">${esc(x.source)}</td><td><button class="del" data-del-lead="${x.id}" type="button">Törlés</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Még senki nem kérte le a PDF-et.</td></tr>';
   const byUser=Object.fromEntries(data.users.map(x=>[x.id,x]));
-  $('respList').innerHTML=data.resp.length?data.resp.map(x=>{const a=x.answers||{};const sig=(x.money_signal||'').split(' ')[0];
-    return `<details class="resp"><summary><strong style="color:#fff">${esc(a.fullname||byUser[x.user_id]?.email||'–')}</strong><span class="muted">${esc(byUser[x.user_id]?.email||a.email||'')}</span><span class="pill">${esc(x.src)}</span>${x.type?`<span class="pill">${esc(x.type)}</span>`:''}${sig?`<span class="pill ${esc(sig)}">Anyagi jelzés: ${esc(x.money_signal)}</span>`:''}<span class="muted" style="margin-left:auto">${fmt(x.created_at)}</span></summary>
-    <dl>${Object.keys(LABELS).filter(k=>a[k]!==undefined&&a[k]!==''&&!(Array.isArray(a[k])&&!a[k].length)).map(k=>`<dt>${LABELS[k]}</dt><dd>${esc(Array.isArray(a[k])?a[k].join(', '):a[k])}</dd>`).join('')}</dl></details>`}).join(''):'<p class="empty">Még nincs kitöltött kérdőív.</p>';
+  data.byUser=byUser;
+  $('respList').innerHTML=data.resp.length?data.resp.map((x,i)=>{const a=x.answers||{};const sig=(x.money_signal||'').split(' ')[0];
+    return `<button type="button" class="rrow" data-open="${i}"><span class="nm">${esc(a.fullname||byUser[x.user_id]?.full_name||byUser[x.user_id]?.email||'–')}</span><span class="muted">${esc(byUser[x.user_id]?.email||a.email||'')}</span><span class="pill">${esc(x.src)}</span>${x.type?`<span class="pill">${esc(x.type)}</span>`:''}${sig?`<span class="pill ${esc(sig)}">Anyagi jelzés: ${esc(x.money_signal)}</span>`:''}<span class="muted" style="margin-left:auto">${fmt(x.created_at)}</span></button>`}).join(''):'<p class="empty">Még nincs kitöltött kérdőív.</p>';
   const filled=new Set(data.resp.map(x=>x.user_id));
   $('usersBody').innerHTML=data.users.length?data.users.map(x=>`<tr><td>${esc(x.full_name||'–')}</td><td>${esc(x.email)}</td><td class="t">${fmt(x.created_at)}</td><td>${filled.has(x.id)?'<span class="pill Erős">Kitöltve</span>':'<span class="muted">Még nem</span>'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Még nincs regisztrált ügyfél.</td></tr>';
 }
 
+function ansHtml(a,k){
+  let v=a[k];const other=a[k+'_other'];
+  if(Array.isArray(v)){if(!v.length)return '<div class="a none">Nem válaszolt</div>';
+    return '<div class="a">'+v.map(x=>`<span class="rv-chip">${esc(x==='Egyéb'&&other?'Egyéb: '+other:x)}</span>`).join('')+'</div>'}
+  if(v===undefined||v===null||v==='')return '<div class="a none">Nem válaszolt</div>';
+  if(v==='Egyéb'&&other)v='Egyéb: '+other;
+  if(k==='readiness')v=v+' / 10';
+  return `<div class="a">${esc(v)}</div>`;
+}
+function openResp(i){
+  const x=data.resp[i];const a=x.answers||{};const u=data.byUser?.[x.user_id]||{};const sig=(x.money_signal||'').split(' ')[0];
+  const used=new Set(['consent','_step']);
+  let html='';
+  for(const [title,qs] of SECTIONS){const present=qs.filter(([k])=>k in a);if(!present.length)continue;
+    html+=`<section class="rv-sec"><h3>${esc(title)}</h3>`+present.map(([k,q])=>{used.add(k);used.add(k+'_other');return `<div class="rv-q"><div class="q">${esc(q)}</div>${ansHtml(a,k)}</div>`}).join('')+'</section>'}
+  const rest=Object.keys(a).filter(k=>!used.has(k)&&!k.endsWith('_other'));
+  if(rest.length)html+='<section class="rv-sec"><h3>További válaszok</h3>'+rest.map(k=>{used.add(k+'_other');return `<div class="rv-q"><div class="q">${esc(LABELS[k]||k)}</div>${ansHtml(a,k)}</div>`}).join('')+'</section>';
+  let d=$('rvDlg');if(!d){d=document.createElement('dialog');d.id='rvDlg';d.className='rv';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.rv-x'))d.close();if(e.target.closest('.rv-print'))window.print()})}
+  d.innerHTML=`<div class="rv-head"><button class="rv-x" type="button" aria-label="Bezárás">×</button><h2>${esc(a.fullname||u.full_name||u.email||'–')}</h2>
+  <div class="meta"><span class="muted">${esc(a.email||u.email||'')}${a.phone?' · '+esc(a.phone):''} · ${fmt(x.created_at)}</span></div>
+  <div class="meta" style="margin-top:8px"><span class="pill">${esc(x.src)}</span>${x.type?`<span class="pill">${esc(x.type)}</span>`:''}${sig?`<span class="pill ${esc(sig)}">Anyagi jelzés: ${esc(x.money_signal)}</span>`:''}<button class="btn ghost rv-print" type="button" style="min-height:34px;padding:0 14px;margin-left:auto">Nyomtatás / PDF</button></div></div>
+  <div class="rv-body">${html}</div>`;
+  d.showModal();d.scrollTop=0;
+}
+$('respList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openResp(+b.dataset.open)});
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
   document.querySelectorAll('[data-panel]').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==t.dataset.tab));
