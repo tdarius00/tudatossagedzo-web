@@ -122,7 +122,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 <label class="chip"><input type="checkbox" name="areas" value="Kapcsolatok"><span>Kapcsolatok</span></label>
 <label class="chip"><input type="checkbox" name="areas" value="Egyéb"><span>Egyéb</span></label>
 </div>
-<div id="otherBox" hidden style="margin-top:12px"><label for="areas_other" class="hint" style="display:block;margin-bottom:6px">Írd le röviden, miben:</label><input id="areas_other" name="areas_other" type="text" maxlength="200"></div>
+<div class="otherBox" data-for="areas" id="otherBox" hidden style="margin-top:12px"><label for="areas_other" class="hint" style="display:block;margin-bottom:6px">Írd le röviden, miben:</label><input id="areas_other" name="areas_other" type="text" maxlength="200"></div>
 </div>
 <div class="f" data-req><span class="lbl">Mi tart vissza leginkább attól, hogy változtass? <span class="req">*</span> <span class="hint">(többet is jelölhetsz)</span></span>
 <div class="chips">
@@ -155,6 +155,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 <label class="chip"><input type="radio" name="mainGoal" value="Belső nyugalom"><span>Belső nyugalom</span></label>
 <label class="chip"><input type="radio" name="mainGoal" value="Egyéb"><span>Egyéb</span></label>
 </div>
+<div class="otherBox" data-for="mainGoal" hidden style="margin-top:12px"><label for="mainGoal_other" class="hint" style="display:block;margin-bottom:6px">Írd le röviden, mi a célod:</label><input id="mainGoal_other" name="mainGoal_other" type="text" maxlength="200" placeholder="Pl. szeretnék külföldre költözni"></div>
 <label for="goal" class="hint" style="display:block;margin:12px 0 6px">Ha egy mondatban leírnád, a saját szavaiddal (nem kötelező):</label>
 <input id="goal" name="goal" type="text" maxlength="300" placeholder="Pl. Fél év múlva már a saját vállalkozásomból élek.">
 </div>
@@ -244,7 +245,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 <label class="chip"><input type="radio" name="heard" value="YouTube"><span>YouTube</span></label>
 <label class="chip"><input type="radio" name="heard" value="Ismerős ajánlotta"><span>Ismerős ajánlotta</span></label>
 <label class="chip"><input type="radio" name="heard" value="Egyéb"><span>Egyéb</span></label>
-</div></div>
+</div>
+<div class="otherBox" data-for="heard" hidden style="margin-top:12px"><label for="heard_other" class="hint" style="display:block;margin-bottom:6px">Honnan hallottál rólam?</label><input id="heard_other" name="heard_other" type="text" maxlength="200" placeholder="Pl. podcast, előadás, Google"></div></div>
 <div class="f" data-req data-check>
 <label class="check"><input type="checkbox" id="consent" name="consent" value="Igen"><span>Elolvastam az <a href="https://tudatossagedzo.hu/adatvedelmi-tajekoztato/">Adatvédelmi tájékoztatót</a>, és hozzájárulok, hogy a válaszaimat Holicza Dominik a kapcsolatfelvétel és a számomra megfelelő program ajánlása céljából kezelje. <span class="req">*</span></span></label>
 </div>
@@ -342,7 +344,7 @@ async function send(d){
   const {error}=await sb.from('prospect_responses').insert({answers,type,money_signal:moneySignal});
   return error;
 }
-function otherToggle(){const on=!!form.querySelector('input[name=areas][value="Egyéb"]:checked');document.getElementById('otherBox').hidden=!on}
+function otherToggle(){for(const b of form.querySelectorAll('.otherBox')){const on=!!form.querySelector('input[name="'+b.dataset.for+'"][value="Egyéb"]:checked');b.hidden=!on;if(!on)b.querySelector('input').value=''}}
 form.addEventListener('change',otherToggle);
 form.addEventListener('input',()=>{save()});
 form.addEventListener('change',()=>{save()});
